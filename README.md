@@ -1,10 +1,99 @@
 # Device Management Challenge
 
-This repository contains a `.NET 10` implementation of a device management API using DDD, CQRS, PostgreSQL, Docker Compose, and automated tests.
+This repository contains a `.NET 10` device management API built with tactical DDD, CQRS, PostgreSQL, EF Core migrations, Docker Compose, xUnit, and `ArchUnitNET`.
 
-Implementation is delivered in small conventional commits. The initial documentation lives in:
+## Solution Structure
+- `src/DeviceManagementChallenge.Api`: minimal API endpoints, OpenAPI, exception handling, startup composition, migration trigger.
+- `src/DeviceManagementChallenge.Application`: commands, queries, handlers, DTOs, and persistence ports.
+- `src/DeviceManagementChallenge.Domain`: device aggregate and domain invariants.
+- `src/DeviceManagementChallenge.Infrastructure`: EF Core, PostgreSQL adapters, and migrations.
+- `tests/DeviceManagementChallenge.Tests.Unit`: domain and application tests using hand-written fakes.
+- `tests/DeviceManagementChallenge.Tests.Architecture`: architecture rules with `ArchUnitNET`.
 
-- `docs/spec.md`
-- `docs/architecture.md`
+## Requirements
+- `.NET SDK 10`
+- Docker Desktop with `docker compose`
 
-The remaining README sections are completed once the application, tests, and runtime flow are in place.
+## Run Locally
+1. Copy `.env.example` to `.env` if you want to override defaults.
+2. Start PostgreSQL:
+
+```bash
+docker compose up -d postgres
+```
+
+3. Run the API:
+
+```bash
+dotnet run --project src/DeviceManagementChallenge.Api/DeviceManagementChallenge.Api.csproj
+```
+
+The application applies pending EF Core migrations automatically on startup.
+
+## Run With Docker Compose
+```bash
+docker compose up --build
+```
+
+Services:
+- API: `http://localhost:8080`
+- Swagger UI: `http://localhost:8080/swagger`
+- OpenAPI JSON: `http://localhost:8080/openapi/v1.json`
+- Health check: `http://localhost:8080/health`
+- PostgreSQL: `localhost:5432`
+
+## API Summary
+- `POST /devices`
+- `GET /devices/{id}`
+- `GET /devices?brand=&state=`
+- `PUT /devices/{id}`
+- `PATCH /devices/{id}`
+- `DELETE /devices/{id}`
+
+### Example Create Request
+```json
+{
+  "name": "iPhone 15",
+  "brand": "Apple",
+  "state": "Available"
+}
+```
+
+### Example Patch Request
+```json
+{
+  "brand": "Apple Pro",
+  "state": "Inactive"
+}
+```
+
+Attempting to patch `createdAt` returns a validation error.
+
+## Tests
+Run all tests:
+
+```bash
+dotnet test DeviceManagementChallenge.slnx
+```
+
+Test coverage focus:
+- Domain invariants for update and delete rules
+- CQRS command and query handlers
+- Architecture boundaries for DDD and CQRS separation
+
+## Documentation
+- Specification: `docs/spec.md`
+- Architecture and diagrams: `docs/architecture.md`
+
+### Viewing Mermaid Diagrams
+Mermaid diagrams in the Markdown docs can be viewed using:
+- GitHub or GitLab Markdown rendering
+- VS Code Markdown preview with Mermaid enabled
+- The [Mermaid Live Editor](https://mermaid.live/)
+
+## Notes And Future Improvements
+- Add integration tests that exercise the HTTP API against a disposable PostgreSQL instance.
+- Add pagination and sorting for `GET /devices`.
+- Add richer validation and standardized error codes.
+- Add CI automation for build, tests, and container smoke checks.
+

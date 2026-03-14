@@ -1,5 +1,8 @@
 # Architecture Overview
 
+## Viewing The Diagrams
+The Mermaid blocks below render directly on GitHub/GitLab and in editors that support Mermaid-enabled Markdown preview. If your editor does not render them, paste the block into the [Mermaid Live Editor](https://mermaid.live/).
+
 ## Design Summary
 The solution uses four production assemblies and two test assemblies:
 
@@ -17,7 +20,7 @@ The solution uses four production assemblies and two test assemblies:
 - Use EF Core migrations committed to source control.
 - Apply migrations on API startup to simplify evaluator setup.
 
-## Planned API Surface
+## API Surface
 - `POST /devices`
 - `GET /devices/{id}`
 - `GET /devices?brand=&state=`
@@ -25,7 +28,18 @@ The solution uses four production assemblies and two test assemblies:
 - `PATCH /devices/{id}`
 - `DELETE /devices/{id}`
 
-## Planned CQRS Flow
+## Container View
+```mermaid
+flowchart TB
+    Client["Client / Evaluator"] --> Api["ASP.NET Core API"]
+    Api --> App["Application Layer"]
+    App --> Domain["Domain Layer"]
+    App --> Ports["Read/Write Ports"]
+    Ports --> Infra["Infrastructure Layer"]
+    Infra --> Db[(PostgreSQL)]
+```
+
+## CQRS Flow
 ```mermaid
 flowchart LR
     Client --> Api["API Endpoint"]
@@ -36,16 +50,22 @@ flowchart LR
     Infra --> Db[(PostgreSQL)]
 ```
 
-## Planned Container Layout
+## Command And Query Separation
 ```mermaid
-flowchart LR
-    Developer --> Compose["docker compose"]
-    Compose --> Api["device-api container"]
-    Compose --> Db["postgres container"]
-    Api --> Db
+flowchart TD
+    Command["Command Endpoint"] --> CommandHandler["Command Handler"]
+    CommandHandler --> Aggregate["Device Aggregate"]
+    CommandHandler --> WritePort["IDeviceWriteRepository"]
+    WritePort --> WriteAdapter["EF Core Write Repository"]
+    WriteAdapter --> Db[(PostgreSQL)]
+
+    Query["Query Endpoint"] --> QueryHandler["Query Handler"]
+    QueryHandler --> ReadPort["IDeviceReadRepository"]
+    ReadPort --> ReadAdapter["EF Core Read Repository"]
+    ReadAdapter --> Db
 ```
 
-## Planned Domain Rule View
+## Domain Rule View
 ```mermaid
 stateDiagram-v2
     [*] --> Available
@@ -61,3 +81,32 @@ stateDiagram-v2
       Device cannot be deleted
     end note
 ```
+
+## Request Lifecycle
+```mermaid
+sequenceDiagram
+    participant Client
+    participant Api as API
+    participant App as Application Handler
+    participant Domain as Device Aggregate
+    participant Infra as Infrastructure
+    participant Db as PostgreSQL
+
+    Client->>Api: HTTP request
+    Api->>App: Command / Query
+    App->>Domain: Enforce business rules
+    App->>Infra: Read or write through port
+    Infra->>Db: SQL via EF Core
+    Db-->>Infra: Result
+    Infra-->>App: Mapped entity / projection
+    App-->>Api: DTO
+    Api-->>Client: HTTP response
+```
+
+## Enforced Architecture Rules
+- `Domain` does not depend on `Application`, `Infrastructure`, or `Api`.
+- `Domain` does not define repository abstractions.
+- `Application` does not depend on `Api` or `Infrastructure`.
+- `Api` does not depend on infrastructure persistence types directly.
+- Command handlers live under `.Commands.`
+- Query handlers live under `.Queries.`

@@ -46,6 +46,41 @@ Build a REST API to persist and manage device resources using `.NET 10` and the 
 - Testing constraints: no `Moq`, no `FluentAssertions`, no `MediatR`.
 - Architecture enforcement: `ArchUnitNET`.
 
+## API Contract
+### Requests
+- `CreateDeviceRequest`
+  - `name`: required string
+  - `brand`: required string
+  - `state`: required enum (`Available`, `InUse`, `Inactive`)
+- `ReplaceDeviceRequest`
+  - `name`: required string
+  - `brand`: required string
+  - `state`: required enum
+- `PatchDeviceRequest`
+  - `name`: optional string
+  - `brand`: optional string
+  - `state`: optional enum
+  - `createdAt`: optional timestamp, always rejected if provided
+
+### Responses
+- `DeviceResponse`
+  - `id`
+  - `name`
+  - `brand`
+  - `state`
+  - `createdAt`
+
+## Validation Outcomes
+- Empty `name` or `brand` is rejected.
+- Unknown device ids produce `404 Not Found`.
+- Forbidden business operations produce `409 Conflict`.
+- Attempts to update `createdAt` produce `400 Bad Request`.
+
+## Testing Strategy
+- Unit tests cover the aggregate behavior directly.
+- Application tests cover handlers with hand-written fakes rather than mocking libraries.
+- Architecture tests prevent layer violations and misplaced CQRS types.
+
 ## Out Of Scope For V1
 - Authentication and authorization.
 - Pagination and sorting.
