@@ -1,0 +1,12 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/DeviceManagementChallenge.Api/DeviceManagementChallenge.Api.csproj" />
+    <Project Path="src/DeviceManagementChallenge.Application/DeviceManagementChallenge.Application.csproj" />
+    <Project Path="src/DeviceManagementChallenge.Domain/DeviceManagementChallenge.Domain.csproj" />
+    <Project Path="src/DeviceManagementChallenge.Infrastructure/DeviceManagementChallenge.Infrastructure.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/DeviceManagementChallenge.Tests.Architecture/DeviceManagementChallenge.Tests.Architecture.csproj" />
+    <Project Path="tests/DeviceManagementChallenge.Tests.Unit/DeviceManagementChallenge.Tests.Unit.csproj" />
+  </Folder>
+</Solution>
