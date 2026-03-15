@@ -5,6 +5,8 @@ using Microsoft.AspNetCore.Diagnostics;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.WebUtilities;
 
+using System.Text.Json;
+
 namespace DeviceManagementChallenge.Api.Infrastructure;
 
 public sealed class ApiExceptionHandler(ILogger<ApiExceptionHandler> logger) : IExceptionHandler
@@ -15,6 +17,7 @@ public sealed class ApiExceptionHandler(ILogger<ApiExceptionHandler> logger) : I
 
         var problemDetails = exception switch
         {
+            JsonException => CreateProblemDetails(httpContext, StatusCodes.Status400BadRequest, "The request payload is invalid."),
             ResourceNotFoundException => CreateProblemDetails(httpContext, StatusCodes.Status404NotFound, exception.Message),
             RequestValidationException => CreateProblemDetails(httpContext, StatusCodes.Status400BadRequest, exception.Message),
             ConcurrencyConflictException => CreateProblemDetails(httpContext, StatusCodes.Status409Conflict, exception.Message),
