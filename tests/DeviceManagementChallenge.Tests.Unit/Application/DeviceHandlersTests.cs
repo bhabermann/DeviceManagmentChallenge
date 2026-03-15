@@ -152,7 +152,7 @@ public sealed class DeviceHandlersTests
 
             if (!string.IsNullOrWhiteSpace(filter.Brand))
             {
-                query = query.Where(device => string.Equals(device.Brand, filter.Brand, StringComparison.OrdinalIgnoreCase));
+                query = query.Where(device => device.Brand == filter.Brand);
             }
 
             if (filter.State.HasValue)
@@ -160,7 +160,7 @@ public sealed class DeviceHandlersTests
                 query = query.Where(device => device.State == filter.State.Value);
             }
 
-            return Task.FromResult<IReadOnlyCollection<DeviceReadModel>>(query.ToArray());
+            return Task.FromResult<IReadOnlyCollection<DeviceReadModel>>(query.OrderBy(device => device.CreatedAt).ToArray());
         }
     }
 }
