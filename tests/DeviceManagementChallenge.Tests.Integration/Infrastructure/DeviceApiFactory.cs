@@ -21,6 +21,8 @@ public sealed class DeviceApiFactory : WebApplicationFactory<Program>, IAsyncLif
         .WithPassword("postgres")
         .Build();
 
+    public string ConnectionString => _database.GetConnectionString();
+
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
         builder.UseEnvironment("Development");
@@ -36,7 +38,7 @@ public sealed class DeviceApiFactory : WebApplicationFactory<Program>, IAsyncLif
     public async Task InitializeAsync()
     {
         await _database.StartAsync();
-        Environment.SetEnvironmentVariable("ConnectionStrings__DeviceDatabase", _database.GetConnectionString());
+        Environment.SetEnvironmentVariable("ConnectionStrings__DeviceDatabase", ConnectionString);
 
         _ = CreateClient();
 
