@@ -4,21 +4,24 @@
 The Mermaid blocks below render directly on GitHub/GitLab and in editors that support Mermaid-enabled Markdown preview. If your editor does not render them, paste the block into the [Mermaid Live Editor](https://mermaid.live/).
 
 ## Design Summary
-The solution uses four production assemblies and two test assemblies:
+The solution uses four production assemblies and three test assemblies:
 
 - `Api`: HTTP endpoints and composition root.
 - `Application`: CQRS requests, handlers, DTOs, validation, and persistence ports.
 - `Domain`: aggregate behavior and business invariants.
 - `Infrastructure`: EF Core, PostgreSQL, and adapter implementations.
 - `Tests.Unit`: domain and application tests.
+- `Tests.Integration`: PostgreSQL-backed API and repository tests through the real persistence stack.
 - `Tests.Architecture`: architecture rules with `ArchUnitNET`.
 
 ## Architectural Decisions
 - Keep persistence abstractions in `Application`, not `Domain`.
 - Keep `Domain` free from framework and persistence dependencies.
 - Use separate command and query handlers without a mediator library.
+- Keep API transport contracts separate from domain types.
 - Use EF Core migrations committed to source control.
 - Keep startup migration execution environment-aware via configuration.
+- Use optimistic concurrency on the write model.
 
 ## API Surface
 - `POST /devices`
@@ -108,5 +111,6 @@ sequenceDiagram
 - `Domain` does not define repository abstractions.
 - `Application` does not depend on `Api` or `Infrastructure`.
 - `Api` does not depend on infrastructure persistence types directly.
+- API contract types do not depend on `Application`, `Domain`, or `Infrastructure`.
 - Command handlers live under `.Commands.`
 - Query handlers live under `.Queries.`

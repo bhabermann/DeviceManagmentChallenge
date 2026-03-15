@@ -8,6 +8,7 @@ This repository contains a `.NET 10` device management API built with tactical D
 - `src/DeviceManagementChallenge.Domain`: device aggregate and domain invariants.
 - `src/DeviceManagementChallenge.Infrastructure`: EF Core, PostgreSQL adapters, and migrations.
 - `tests/DeviceManagementChallenge.Tests.Unit`: domain and application tests using hand-written fakes.
+- `tests/DeviceManagementChallenge.Tests.Integration`: PostgreSQL-backed API and repository integration tests.
 - `tests/DeviceManagementChallenge.Tests.Architecture`: architecture rules with `ArchUnitNET`.
 
 ## Requirements
@@ -79,11 +80,13 @@ dotnet test DeviceManagementChallenge.slnx
 Test coverage focus:
 - Domain invariants for update and delete rules
 - CQRS command and query handlers
+- PostgreSQL-backed API and repository integration flows
 - Architecture boundaries for DDD and CQRS separation
 
 ## Documentation
 - Specification: `docs/spec.md`
 - Architecture and diagrams: `docs/architecture.md`
+- Growth roadmap: `docs/growth-roadmap.md`
 
 ### Viewing Mermaid Diagrams
 Mermaid diagrams in the Markdown docs can be viewed using:
@@ -92,7 +95,6 @@ Mermaid diagrams in the Markdown docs can be viewed using:
 - The [Mermaid Live Editor](https://mermaid.live/)
 
 ## Notes And Future Improvements
-- Add integration tests that exercise the HTTP API against a disposable PostgreSQL instance.
 - Add pagination and sorting for `GET /devices`.
 - Add richer validation and standardized error codes.
 - Add CI automation for build, tests, and container smoke checks.
