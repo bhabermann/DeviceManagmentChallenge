@@ -29,6 +29,8 @@ dotnet run --project src/DeviceManagementChallenge.Api/DeviceManagementChallenge
 ```
 
 The application applies pending EF Core migrations automatically on startup.
+In `Development`, this is enabled by `Database:ApplyMigrationsOnStartup=true`.
+In the default configuration, startup migrations are disabled unless explicitly enabled.
 
 ## Run With Docker Compose
 ```bash

@@ -29,7 +29,10 @@ app.MapOpenApi();
 app.MapHealthChecks("/health");
 app.MapDeviceEndpoints();
 
-await app.Services.MigrateDatabaseAsync();
+if (builder.Configuration.GetValue<bool>("Database:ApplyMigrationsOnStartup"))
+{
+    await app.Services.MigrateDatabaseAsync();
+}
 
 app.Run();
 
