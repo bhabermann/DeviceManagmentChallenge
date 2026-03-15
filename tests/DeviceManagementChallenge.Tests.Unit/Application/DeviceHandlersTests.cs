@@ -1,5 +1,7 @@
 using DeviceManagementChallenge.Application.Abstractions.CQRS;
+using DeviceManagementChallenge.Application.Abstractions.Identifiers;
 using DeviceManagementChallenge.Application.Abstractions.Persistence;
+using DeviceManagementChallenge.Application.Abstractions.Time;
 using DeviceManagementChallenge.Application.Devices.Commands.CreateDevice;
 using DeviceManagementChallenge.Application.Devices.Commands.DeleteDevice;
 using DeviceManagementChallenge.Application.Devices.Commands.PatchDevice;
@@ -18,14 +20,21 @@ public sealed class DeviceHandlersTests
     [Fact]
     public async Task CreateCommand_PersistsDeviceAndReturnsDto()
     {
+        var deviceId = Guid.NewGuid();
+        var createdAt = new DateTimeOffset(2026, 3, 15, 12, 0, 0, TimeSpan.Zero);
         var repository = new FakeDeviceWriteRepository();
-        ICommandHandler<CreateDeviceCommand, DeviceDto> handler = new CreateDeviceCommandHandler(repository);
+        ICommandHandler<CreateDeviceCommand, DeviceDto> handler = new CreateDeviceCommandHandler(
+            repository,
+            new FakeGuidGenerator(deviceId),
+            new FakeClock(createdAt));
 
         var result = await handler.Handle(new CreateDeviceCommand("iPhone 15", "Apple", DeviceState.Available), CancellationToken.None);
 
+        Assert.Equal(deviceId, result.Id);
         Assert.Equal("iPhone 15", result.Name);
         Assert.Equal("Apple", result.Brand);
         Assert.Equal(DeviceState.Available, result.State);
+        Assert.Equal(createdAt, result.CreatedAt);
         Assert.Single(repository.StoredDevices);
     }
 
@@ -162,5 +171,15 @@ public sealed class DeviceHandlersTests
 
             return Task.FromResult<IReadOnlyCollection<DeviceReadModel>>(query.OrderBy(device => device.CreatedAt).ToArray());
         }
+    }
+
+    private sealed class FakeGuidGenerator(Guid value) : IGuidGenerator
+    {
+        public Guid NewGuid() => value;
+    }
+
+    private sealed class FakeClock(DateTimeOffset utcNow) : IClock
+    {
+        public DateTimeOffset UtcNow => utcNow;
     }
 }
