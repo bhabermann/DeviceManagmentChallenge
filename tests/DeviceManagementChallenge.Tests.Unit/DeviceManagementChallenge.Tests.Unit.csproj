@@ -21,6 +21,7 @@
   <ItemGroup>
     <ProjectReference Include="..\..\src\DeviceManagementChallenge.Domain\DeviceManagementChallenge.Domain.csproj" />
     <ProjectReference Include="..\..\src\DeviceManagementChallenge.Application\DeviceManagementChallenge.Application.csproj" />
+    <ProjectReference Include="..\..\src\DeviceManagementChallenge.Api\DeviceManagementChallenge.Api.csproj" />
   </ItemGroup>
 
 </Project>

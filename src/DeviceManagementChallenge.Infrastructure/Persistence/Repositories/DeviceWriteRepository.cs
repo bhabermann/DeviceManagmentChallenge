@@ -1,4 +1,5 @@
 using DeviceManagementChallenge.Application.Abstractions.Persistence;
+using DeviceManagementChallenge.Application.Exceptions;
 using DeviceManagementChallenge.Domain.Devices;
 using DeviceManagementChallenge.Infrastructure.Persistence.Entities;
 
@@ -54,6 +55,13 @@ public sealed class DeviceWriteRepository(DeviceDbContext dbContext) : IDeviceWr
             trackedAggregate.Entity.Apply(trackedAggregate.Aggregate);
         }
 
-        await dbContext.SaveChangesAsync(cancellationToken);
+        try
+        {
+            await dbContext.SaveChangesAsync(cancellationToken);
+        }
+        catch (DbUpdateConcurrencyException exception)
+        {
+            throw new ConcurrencyConflictException("The device was modified by another request. Retry the operation.", exception);
+        }
     }
 }

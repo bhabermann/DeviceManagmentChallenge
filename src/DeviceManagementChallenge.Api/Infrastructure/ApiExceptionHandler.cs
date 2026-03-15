@@ -17,6 +17,7 @@ public sealed class ApiExceptionHandler(ILogger<ApiExceptionHandler> logger) : I
         {
             ResourceNotFoundException => CreateProblemDetails(httpContext, StatusCodes.Status404NotFound, exception.Message),
             RequestValidationException => CreateProblemDetails(httpContext, StatusCodes.Status400BadRequest, exception.Message),
+            ConcurrencyConflictException => CreateProblemDetails(httpContext, StatusCodes.Status409Conflict, exception.Message),
             DeviceDomainException => CreateProblemDetails(httpContext, StatusCodes.Status409Conflict, exception.Message),
             _ => CreateProblemDetails(httpContext, StatusCodes.Status500InternalServerError, "An unexpected error occurred.")
         };
