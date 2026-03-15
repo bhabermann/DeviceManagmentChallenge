@@ -1,8 +1,9 @@
 using DeviceManagementChallenge.Application.Devices.Models;
 using DeviceManagementChallenge.Application.Exceptions;
+using DeviceManagementChallenge.Api.Contracts;
 using DeviceManagementChallenge.Domain.Devices;
 
-namespace DeviceManagementChallenge.Api.Contracts;
+namespace DeviceManagementChallenge.Api.Mappings;
 
 public static class DeviceMappings
 {

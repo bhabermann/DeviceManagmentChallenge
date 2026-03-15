@@ -1,4 +1,5 @@
 using DeviceManagementChallenge.Api.Contracts;
+using DeviceManagementChallenge.Api.Mappings;
 using DeviceManagementChallenge.Application.Abstractions.CQRS;
 using DeviceManagementChallenge.Application.Devices.Commands.CreateDevice;
 using DeviceManagementChallenge.Application.Devices.Commands.DeleteDevice;

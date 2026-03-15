@@ -30,13 +30,15 @@ public sealed class ArchitectureTests
     private readonly IObjectProvider<IType> _domainLayer = Types().That().ResideInAssembly(DomainAssemblyName).As("Domain layer");
     private readonly IObjectProvider<IType> _applicationLayer = Types().That().ResideInAssembly(ApplicationAssemblyName).As("Application layer");
     private readonly IObjectProvider<IType> _apiLayer = Types().That().ResideInAssembly(ApiAssemblyName).As("API layer");
+    private readonly IObjectProvider<IType> _apiContractsLayer = Types().That().ResideInNamespace("DeviceManagementChallenge.Api.Contracts").As("API contracts layer");
     private readonly IObjectProvider<IType> _infrastructureLayer = Types().That().ResideInAssembly(InfrastructureAssemblyName).As("Infrastructure layer");
     private readonly IObjectProvider<IType> _persistenceLayer = Types().That().ResideInNamespace("DeviceManagementChallenge.Infrastructure.Persistence").As("Persistence layer");
 
     [Fact]
     public void Domain_ShouldNotDependOnOuterLayers()
     {
-        IArchRule rule = Types().That().Are(_domainLayer).Should().NotDependOnAny(_applicationLayer)
+        IArchRule rule = Types().That().Are(_domainLayer)
+            .Should().NotDependOnAny(_applicationLayer)
             .AndShould().NotDependOnAny(_apiLayer)
             .AndShould().NotDependOnAny(_infrastructureLayer)
             .WithoutRequiringPositiveResults();
@@ -47,7 +49,9 @@ public sealed class ArchitectureTests
     [Fact]
     public void Domain_ShouldNotContainRepositoryAbstractions()
     {
-        IArchRule rule = Types().That().Are(_domainLayer).Should().NotHaveNameContaining("Repository").WithoutRequiringPositiveResults();
+        IArchRule rule = Types().That().Are(_domainLayer)
+            .Should().NotHaveNameContaining("Repository")
+            .WithoutRequiringPositiveResults();
 
         rule.Check(Architecture);
     }
@@ -55,7 +59,8 @@ public sealed class ArchitectureTests
     [Fact]
     public void Application_ShouldNotDependOnApiOrInfrastructure()
     {
-        IArchRule rule = Types().That().Are(_applicationLayer).Should().NotDependOnAny(_apiLayer)
+        IArchRule rule = Types().That().Are(_applicationLayer)
+            .Should().NotDependOnAny(_apiLayer)
             .AndShould().NotDependOnAny(_infrastructureLayer)
             .WithoutRequiringPositiveResults();
 
@@ -65,7 +70,21 @@ public sealed class ArchitectureTests
     [Fact]
     public void Api_ShouldNotDependOnPersistenceImplementationTypes()
     {
-        IArchRule rule = Types().That().Are(_apiLayer).Should().NotDependOnAny(_persistenceLayer).WithoutRequiringPositiveResults();
+        IArchRule rule = Types().That().Are(_apiLayer)
+            .Should().NotDependOnAny(_persistenceLayer)
+            .WithoutRequiringPositiveResults();
+
+        rule.Check(Architecture);
+    }
+
+    [Fact]
+    public void Api_Contracts_ShouldNotDependOnApplicationDomainOrInfrastructure()
+    {
+        IArchRule rule = Types().That().Are(_apiContractsLayer)
+            .Should().NotDependOnAny(_applicationLayer)
+            .AndShould().NotDependOnAny(_domainLayer)
+            .AndShould().NotDependOnAny(_infrastructureLayer)
+            .WithoutRequiringPositiveResults();
 
         rule.Check(Architecture);
     }

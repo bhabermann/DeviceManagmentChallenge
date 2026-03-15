@@ -1,4 +1,5 @@
 using DeviceManagementChallenge.Api.Contracts;
+using DeviceManagementChallenge.Api.Mappings;
 using DeviceManagementChallenge.Application.Devices.Models;
 using DeviceManagementChallenge.Application.Exceptions;
 using DeviceManagementChallenge.Domain.Devices;
