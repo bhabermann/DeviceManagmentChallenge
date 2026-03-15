@@ -28,6 +28,7 @@ public sealed class Device
         ValidateIdentity(id);
         ValidateText(name, nameof(name));
         ValidateText(brand, nameof(brand));
+        ValidateState(state);
 
         return new Device(id, name.Trim(), brand.Trim(), state, createdAt);
     }
@@ -36,6 +37,7 @@ public sealed class Device
     {
         ValidateText(name, nameof(name));
         ValidateText(brand, nameof(brand));
+        ValidateState(state);
 
         var normalizedName = name.Trim();
         var normalizedBrand = brand.Trim();
@@ -73,6 +75,14 @@ public sealed class Device
         if (string.IsNullOrWhiteSpace(value))
         {
             throw new DeviceValidationException($"{propertyName} cannot be empty.");
+        }
+    }
+
+    private static void ValidateState(DeviceState state)
+    {
+        if (!Enum.IsDefined(state))
+        {
+            throw new DeviceValidationException("Device state is invalid.");
         }
     }
 }

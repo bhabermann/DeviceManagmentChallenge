@@ -74,4 +74,24 @@ public sealed class DeviceTests
 
         Assert.Equal("A device in use cannot be deleted.", exception.Message);
     }
+
+    [Fact]
+    public void Create_WithInvalidState_ThrowsValidationException()
+    {
+        var exception = Assert.Throws<DeviceValidationException>(() =>
+            Device.Create(Guid.NewGuid(), "iPhone 15", "Apple", (DeviceState)999, DateTimeOffset.UtcNow));
+
+        Assert.Equal("Device state is invalid.", exception.Message);
+    }
+
+    [Fact]
+    public void Update_WithInvalidState_ThrowsValidationException()
+    {
+        var device = Device.Create(Guid.NewGuid(), "iPhone 15", "Apple", DeviceState.Available, DateTimeOffset.UtcNow);
+
+        var exception = Assert.Throws<DeviceValidationException>(() =>
+            device.UpdateDetails("iPhone 15", "Apple", (DeviceState)999));
+
+        Assert.Equal("Device state is invalid.", exception.Message);
+    }
 }
