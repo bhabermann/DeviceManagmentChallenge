@@ -18,7 +18,7 @@ The solution uses four production assemblies and two test assemblies:
 - Keep `Domain` free from framework and persistence dependencies.
 - Use separate command and query handlers without a mediator library.
 - Use EF Core migrations committed to source control.
-- Apply migrations on API startup to simplify evaluator setup.
+- Keep startup migration execution environment-aware via configuration.
 
 ## API Surface
 - `POST /devices`

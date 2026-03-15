@@ -10,7 +10,8 @@ using Microsoft.EntityFrameworkCore;
 
 namespace DeviceManagementChallenge.Tests.Integration;
 
-public sealed class DeviceRepositoriesIntegrationTests(DeviceApiFactory factory) : IClassFixture<DeviceApiFactory>, IAsyncLifetime
+[Collection(IntegrationTestCollection.Name)]
+public sealed class DeviceRepositoriesIntegrationTests(DeviceApiFactory factory) : IAsyncLifetime
 {
     public Task InitializeAsync() => factory.ResetDatabaseAsync();
 

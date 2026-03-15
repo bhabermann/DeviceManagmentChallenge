@@ -28,7 +28,7 @@ docker compose up -d postgres
 dotnet run --project src/DeviceManagementChallenge.Api/DeviceManagementChallenge.Api.csproj
 ```
 
-The application applies pending EF Core migrations automatically on startup.
+The API uses committed EF Core migrations.
 In `Development`, this is enabled by `Database:ApplyMigrationsOnStartup=true`.
 In the default configuration, startup migrations are disabled unless explicitly enabled.
 
@@ -68,8 +68,6 @@ Services:
   "state": "Inactive"
 }
 ```
-
-Attempting to patch `createdAt` returns a validation error.
 
 ## Tests
 Run all tests:

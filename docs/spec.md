@@ -27,7 +27,7 @@ Build a REST API to persist and manage device resources using `.NET 10` and the 
 - Devices in state `InUse` cannot be deleted.
 
 ## Delivery Constraints
-- Use C# 13+ and `.NET 9+`; implementation target is `.NET 10`.
+- Use the latest available C# version on `.NET 10`.
 - Persist data in a non in-memory database; PostgreSQL is the selected database.
 - The application must compile and run successfully.
 - The API must be documented.
@@ -42,7 +42,7 @@ Build a REST API to persist and manage device resources using `.NET 10` and the 
 - API style: minimal APIs with OpenAPI support.
 - Query shape: `GET /devices` with optional `brand` and `state` query parameters.
 - Update shape: both `PUT /devices/{id}` and `PATCH /devices/{id}`.
-- Persistence bootstrapping: committed EF Core migrations applied automatically on startup.
+- Persistence bootstrapping: committed EF Core migrations with startup execution controlled by configuration.
 - Testing constraints: no `Moq`, no `FluentAssertions`, no `MediatR`.
 - Architecture enforcement: `ArchUnitNET`.
 
@@ -60,7 +60,6 @@ Build a REST API to persist and manage device resources using `.NET 10` and the 
   - `name`: optional string
   - `brand`: optional string
   - `state`: optional enum
-  - `createdAt`: optional timestamp, always rejected if provided
 
 ### Responses
 - `DeviceResponse`
@@ -74,7 +73,6 @@ Build a REST API to persist and manage device resources using `.NET 10` and the 
 - Empty `name` or `brand` is rejected.
 - Unknown device ids produce `404 Not Found`.
 - Forbidden business operations produce `409 Conflict`.
-- Attempts to update `createdAt` produce `400 Bad Request`.
 
 ## Testing Strategy
 - Unit tests cover the aggregate behavior directly.

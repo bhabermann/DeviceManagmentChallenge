@@ -11,7 +11,8 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace DeviceManagementChallenge.Tests.Integration;
 
-public sealed class DeviceEndpointsIntegrationTests(DeviceApiFactory factory) : IClassFixture<DeviceApiFactory>, IAsyncLifetime
+[Collection(IntegrationTestCollection.Name)]
+public sealed class DeviceEndpointsIntegrationTests(DeviceApiFactory factory) : IAsyncLifetime
 {
     private static readonly JsonSerializerOptions JsonOptions = new(JsonSerializerDefaults.Web)
     {
