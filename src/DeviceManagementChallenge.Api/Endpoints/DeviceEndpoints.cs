@@ -7,7 +7,6 @@ using DeviceManagementChallenge.Application.Devices.Commands.ReplaceDevice;
 using DeviceManagementChallenge.Application.Devices.Models;
 using DeviceManagementChallenge.Application.Devices.Queries.GetDeviceById;
 using DeviceManagementChallenge.Application.Devices.Queries.ListDevices;
-using DeviceManagementChallenge.Domain.Devices;
 
 namespace DeviceManagementChallenge.Api.Endpoints;
 
@@ -22,7 +21,10 @@ public static class DeviceEndpoints
                 "/",
                 async (CreateDeviceRequest request, ICommandHandler<CreateDeviceCommand, DeviceDto> handler, CancellationToken cancellationToken) =>
                 {
-                    var device = await handler.Handle(new CreateDeviceCommand(request.Name, request.Brand, request.State), cancellationToken);
+                    var device = await handler.Handle(
+                        new CreateDeviceCommand(request.Name, request.Brand, request.State.ToDomain()),
+                        cancellationToken);
+
                     return Results.Created($"/devices/{device.Id}", device.ToResponse());
                 })
             .WithName("CreateDevice")
@@ -40,9 +42,9 @@ public static class DeviceEndpoints
 
         group.MapGet(
                 "/",
-                async (string? brand, DeviceState? state, IQueryHandler<ListDevicesQuery, IReadOnlyCollection<DeviceDto>> handler, CancellationToken cancellationToken) =>
+                async (string? brand, DeviceStateContract? state, IQueryHandler<ListDevicesQuery, IReadOnlyCollection<DeviceDto>> handler, CancellationToken cancellationToken) =>
                 {
-                    var devices = await handler.Handle(new ListDevicesQuery(brand, state), cancellationToken);
+                    var devices = await handler.Handle(new ListDevicesQuery(brand, state?.ToDomain()), cancellationToken);
                     return Results.Ok(devices.Select(device => device.ToResponse()));
                 })
             .WithName("ListDevices")
@@ -52,7 +54,10 @@ public static class DeviceEndpoints
                 "/{id:guid}",
                 async (Guid id, ReplaceDeviceRequest request, ICommandHandler<ReplaceDeviceCommand, DeviceDto> handler, CancellationToken cancellationToken) =>
                 {
-                    var device = await handler.Handle(new ReplaceDeviceCommand(id, request.Name, request.Brand, request.State), cancellationToken);
+                    var device = await handler.Handle(
+                        new ReplaceDeviceCommand(id, request.Name, request.Brand, request.State.ToDomain()),
+                        cancellationToken);
+
                     return Results.Ok(device.ToResponse());
                 })
             .WithName("ReplaceDevice")
@@ -63,7 +68,7 @@ public static class DeviceEndpoints
                 async (Guid id, PatchDeviceRequest request, ICommandHandler<PatchDeviceCommand, DeviceDto> handler, CancellationToken cancellationToken) =>
                 {
                     var device = await handler.Handle(
-                        new PatchDeviceCommand(id, request.Name, request.Brand, request.State),
+                        new PatchDeviceCommand(id, request.Name, request.Brand, request.State?.ToDomain()),
                         cancellationToken);
 
                     return Results.Ok(device.ToResponse());
