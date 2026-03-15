@@ -63,7 +63,7 @@ public static class DeviceEndpoints
                 async (Guid id, PatchDeviceRequest request, ICommandHandler<PatchDeviceCommand, DeviceDto> handler, CancellationToken cancellationToken) =>
                 {
                     var device = await handler.Handle(
-                        new PatchDeviceCommand(id, request.Name, request.Brand, request.State, request.CreatedAt),
+                        new PatchDeviceCommand(id, request.Name, request.Brand, request.State),
                         cancellationToken);
 
                     return Results.Ok(device.ToResponse());

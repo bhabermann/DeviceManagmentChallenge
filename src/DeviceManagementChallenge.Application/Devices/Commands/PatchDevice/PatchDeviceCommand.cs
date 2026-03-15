@@ -6,5 +6,4 @@ public sealed record PatchDeviceCommand(
     Guid Id,
     string? Name,
     string? Brand,
-    DeviceState? State,
-    DateTimeOffset? CreatedAt);
+    DeviceState? State);

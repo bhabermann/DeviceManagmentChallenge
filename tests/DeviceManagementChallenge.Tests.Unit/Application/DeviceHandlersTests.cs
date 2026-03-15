@@ -53,7 +53,7 @@ public sealed class DeviceHandlersTests
         ICommandHandler<PatchDeviceCommand, DeviceDto> handler = new PatchDeviceCommandHandler(repository);
 
         var result = await handler.Handle(
-            new PatchDeviceCommand(existingDevice.Id, null, "Google LLC", DeviceState.Inactive, null),
+            new PatchDeviceCommand(existingDevice.Id, null, "Google LLC", DeviceState.Inactive),
             CancellationToken.None);
 
         Assert.Equal("Pixel 9", result.Name);

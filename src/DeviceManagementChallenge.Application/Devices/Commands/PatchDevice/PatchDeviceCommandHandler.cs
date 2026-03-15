@@ -10,11 +10,6 @@ public sealed class PatchDeviceCommandHandler(IDeviceWriteRepository repository)
 {
     public async Task<DeviceDto> Handle(PatchDeviceCommand command, CancellationToken cancellationToken)
     {
-        if (command.CreatedAt.HasValue)
-        {
-            throw new RequestValidationException("CreatedAt cannot be updated.");
-        }
-
         var device = await repository.GetByIdAsync(command.Id, cancellationToken)
             ?? throw new ResourceNotFoundException($"Device '{command.Id}' was not found.");
 
