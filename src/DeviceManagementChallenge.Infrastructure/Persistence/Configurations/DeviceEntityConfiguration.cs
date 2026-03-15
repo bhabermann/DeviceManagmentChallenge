@@ -13,6 +13,9 @@ public sealed class DeviceEntityConfiguration : IEntityTypeConfiguration<DeviceE
 
         builder.HasKey(device => device.Id);
 
+        builder.Property(device => device.Version)
+            .IsRowVersion();
+
         builder.Property(device => device.Name)
             .IsRequired()
             .HasMaxLength(200);
